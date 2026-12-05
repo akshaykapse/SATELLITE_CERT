@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SatCerts — Satellite Custom SSL</title>
+    <link rel="stylesheet" href="../styles/app.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div class="brand">
+          <img src="../icons/icon128.png" alt="SatCerts" />
+          <div class="brand-copy">
+            <h1>SatCerts</h1>
+            <p>
+              Guided GUI for custom Satellite / Capsule SSL certificates —
+              generate OpenSSL config, CSR commands, and installer steps from KB 1273623.
+            </p>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          Based on <strong>KB 1273623</strong><br />
+          Red Hat Satellite custom SSL workflow
+        </aside>
+      </header>
+
+      <nav class="steps" aria-label="Wizard steps">
+        <button class="step-pill active" data-step="1" type="button">1 · Identity</button>
+        <button class="step-pill" data-step="2" type="button">2 · Materials</button>
+        <button class="step-pill" data-step="3" type="button">3 · Deploy</button>
+        <button class="step-pill" data-step="4" type="button">4 · Checklist</button>
+      </nav>
+
+      <div class="layout">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 id="formTitle">Certificate identity</h2>
+            <span class="hint" id="formHint">FQDN becomes CN and SAN</span>
+          </div>
+          <div class="panel-body">
+            <form id="certForm" autocomplete="off">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="role">Role</label>
+                  <select id="role" name="role">
+                    <option value="satellite">Satellite Server</option>
+                    <option value="capsule">Capsule Server</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="bits">RSA key size</label>
+                  <select id="bits" name="bits">
+                    <option value="4096" selected>4096</option>
+                    <option value="2048">2048</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="fqdn">FQDN (required)</label>
+                  <input id="fqdn" name="fqdn" placeholder="satellite.example.com" required />
+                  <span class="hint">Must be a full hostname — shortnames are rejected by Satellite.</span>
+                </div>
+                <div class="field full">
+                  <label for="sans">Extra SANs (one per line)</label>
+                  <textarea id="sans" name="sans" placeholder="sat.example.com&#10;10.0.0.5"></textarea>
+                </div>
+                <div class="field">
+                  <label for="country">Country</label>
+                  <input id="country" name="country" maxlength="2" placeholder="US" />
+                </div>
+                <div class="field">
+                  <label for="state">State / Province</label>
+                  <input id="state" name="state" placeholder="North Carolina" />
+                </div>
+                <div class="field">
+                  <label for="locality">Locality</label>
+                  <input id="locality" name="locality" placeholder="Raleigh" />
+                </div>
+                <div class="field">
+                  <label for="org">Organization</label>
+                  <input id="org" name="org" placeholder="Example Corp" />
+                </div>
+                <div class="field full">
+                  <label for="ou">Organizational Unit</label>
+                  <input id="ou" name="ou" placeholder="IT" />
+                </div>
+                <div class="field">
+                  <label for="workDir">Target directory on server</label>
+                  <input id="workDir" name="workDir" value="/root/satellite_cert" />
+                </div>
+                <div class="field">
+                  <label for="days">Suggested validity note (days)</label>
+                  <input id="days" name="days" type="number" min="1" value="825" />
+                </div>
+              </div>
+
+              <div class="row-actions">
+                <button class="btn btn-primary" type="submit">Generate materials</button>
+                <button class="btn btn-secondary" id="saveDraft" type="button">Save draft</button>
+                <button class="btn btn-ghost" id="resetForm" type="button">Reset</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Output</h2>
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="cnf" type="button">openssl.cnf</button>
+              <button class="tab" data-tab="commands" type="button">Commands</button>
+              <button class="tab" data-tab="deploy" type="button">Deploy</button>
+              <button class="tab" data-tab="checklist" type="button">Checklist</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <pre class="preview" id="preview" aria-live="polite">Fill in the FQDN and click Generate materials.</pre>
+            <div class="row-actions">
+              <button class="btn btn-primary" id="copyOut" type="button">Copy</button>
+              <button class="btn btn-secondary" id="downloadCnf" type="button">Download openssl.cnf</button>
+              <button class="btn btn-secondary" id="downloadScript" type="button">Download setup.sh</button>
+            </div>
+            <p class="footer-note">
+              Chrome cannot run OpenSSL itself. Use the generated files/commands on your
+              Satellite host (or with the companion <code>satcerts</code> CLI).
+              Reference:
+              <a href="https://access.redhat.com/solutions/1273623" target="_blank" rel="noreferrer"
+                >KB 1273623</a
+              >.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="../scripts/generator.js"></script>
+    <script src="../scripts/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SatCerts Signer — Sign Satellite CSRs</title>
+    <link rel="stylesheet" href="../styles/app.css" />
+    <link rel="stylesheet" href="../styles/signer.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div class="brand">
+          <img src="../icons/icon128.png" alt="SatCerts Signer" />
+          <div class="brand-copy">
+            <h1>SatCerts Signer</h1>
+            <p>
+              Take a ready CSR, sign it (lab CA or corporate CA handoff), place the
+              signed cert, and build the CA bundle Satellite expects.
+            </p>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          Next step after CSR generation<br />
+          <strong>~825 days</strong> validity suggested
+        </aside>
+      </header>
+
+      <nav class="steps" aria-label="Wizard steps">
+        <button class="step-pill active" data-step="1" type="button">1 · Inputs</button>
+        <button class="step-pill" data-step="2" type="button">2 · Sign</button>
+        <button class="step-pill" data-step="3" type="button">3 · Bundle</button>
+        <button class="step-pill" data-step="4" type="button">4 · Deploy</button>
+      </nav>
+
+      <div class="layout">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Signing inputs</h2>
+            <span class="hint">CSR must already exist on the Satellite host</span>
+          </div>
+          <div class="panel-body">
+            <form id="signForm" autocomplete="off">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="mode">Signing mode</label>
+                  <select id="mode" name="mode">
+                    <option value="lab">Lab CA (generate openssl sign script)</option>
+                    <option value="corporate">Corporate CA (handoff + place files)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="role">Role</label>
+                  <select id="role" name="role">
+                    <option value="satellite">Satellite Server</option>
+                    <option value="capsule">Capsule Server</option>
+                  </select>
+                </div>
+
+                <div class="field full">
+                  <label for="workDir">Certificate directory on server</label>
+                  <input id="workDir" name="workDir" value="/root/satellite_cert" />
+                </div>
+
+                <div class="field full">
+                  <label for="csrPath">CSR path</label>
+                  <input
+                    id="csrPath"
+                    name="csrPath"
+                    value="/root/satellite_cert/satellite_cert_csr.pem"
+                  />
+                  <span class="hint"
+                    >Output from SatCerts: CSR ready at this path — send to CA or sign with lab
+                    CA.</span
+                  >
+                </div>
+
+                <div class="field full">
+                  <label for="cnfPath">openssl.cnf path (extensions)</label>
+                  <input
+                    id="cnfPath"
+                    name="cnfPath"
+                    value="/root/satellite_cert/openssl.cnf"
+                  />
+                </div>
+
+                <div class="field full">
+                  <label for="certOut">Signed certificate output</label>
+                  <input
+                    id="certOut"
+                    name="certOut"
+                    value="/root/satellite_cert/satellite_cert.pem"
+                  />
+                </div>
+
+                <div class="field full">
+                  <label for="bundleOut">CA bundle output</label>
+                  <input
+                    id="bundleOut"
+                    name="bundleOut"
+                    value="/root/satellite_cert/ca_cert_bundle.pem"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="days">Validity (days)</label>
+                  <input id="days" name="days" type="number" min="1" value="825" />
+                </div>
+                <div class="field">
+                  <label for="fqdn">FQDN (for deploy hints)</label>
+                  <input id="fqdn" name="fqdn" placeholder="satellite.example.com" />
+                </div>
+              </div>
+
+              <div id="labFields">
+                <div class="panel-subheader">Lab CA materials</div>
+                <div class="grid-2">
+                  <div class="field full">
+                    <label for="caDir">Lab CA directory</label>
+                    <input id="caDir" name="caDir" value="/root/satellite_cert/lab_ca" />
+                  </div>
+                  <div class="field full">
+                    <label for="caCommonName">Lab CA common name</label>
+                    <input id="caCommonName" name="caCommonName" value="Satellite Lab CA" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="corpFields" class="hidden">
+                <div class="panel-subheader">Corporate CA handoff</div>
+                <div class="grid-2">
+                  <div class="field full">
+                    <label for="signedCertSrc">Path to signed cert from CA</label>
+                    <input
+                      id="signedCertSrc"
+                      name="signedCertSrc"
+                      placeholder="/tmp/from-ca/satellite.example.com.pem"
+                    />
+                  </div>
+                  <div class="field full">
+                    <label for="rootCa">Root CA PEM path</label>
+                    <input id="rootCa" name="rootCa" placeholder="/tmp/from-ca/root-ca.pem" />
+                  </div>
+                  <div class="field full">
+                    <label for="intermediateCa"
+                      >Intermediate CA PEM path(s), one per line</label
+                    >
+                    <textarea
+                      id="intermediateCa"
+                      name="intermediateCa"
+                      placeholder="/tmp/from-ca/intermediate.pem"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row-actions">
+                <button class="btn btn-primary" type="submit">Generate signing scripts</button>
+                <button class="btn btn-secondary" id="saveDraft" type="button">Save draft</button>
+                <button class="btn btn-ghost" id="resetForm" type="button">Reset</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Output</h2>
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="sign" type="button">Sign script</button>
+              <button class="tab" data-tab="bundle" type="button">CA bundle</button>
+              <button class="tab" data-tab="deploy" type="button">Validate / deploy</button>
+              <button class="tab" data-tab="summary" type="button">Summary</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <pre class="preview" id="preview" aria-live="polite">
+Configure paths and click Generate signing scripts.</pre
+            >
+            <div class="row-actions">
+              <button class="btn btn-primary" id="copyOut" type="button">Copy</button>
+              <button class="btn btn-secondary" id="downloadScript" type="button">
+                Download sign-certs.sh
+              </button>
+            </div>
+            <p class="footer-note">
+              Expected flow after CSR generation:
+              <br />1. CSR ready → send to CA (or sign with lab CA) for ~825 days
+              <br />2. Place signed cert at <code>…/satellite_cert.pem</code>
+              <br />3. Build CA bundle at <code>…/ca_cert_bundle.pem</code>
+              <br />Then run <code>katello-certs-check</code> and
+              <code>satellite-installer</code>.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="../scripts/generator.js"></script>
+    <script src="../scripts/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+:root {
+  --accent: #f0b429;
+  --accent-2: #3dcf9a;
+}
+
+.btn-primary {
+  color: #1a1405;
+}
+
+.panel-subheader {
+  margin: 8px 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--stroke);
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.footer-note code {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: #d8c48a;
+}
